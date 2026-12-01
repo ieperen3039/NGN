@@ -3,6 +3,7 @@ package io.github.ieperen3039.ngn.UserInterface.FrameManagers;
 import io.github.ieperen3039.ngn.Rendering.GLFWWindow;
 import io.github.ieperen3039.ngn.Tools.Logger;
 import io.github.ieperen3039.ngn.UserInterface.Components.SComponent;
+import io.github.ieperen3039.ngn.UserInterface.Components.SFiller;
 import io.github.ieperen3039.ngn.UserInterface.Components.SFrame;
 import io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel;
 
@@ -134,6 +135,7 @@ public class FrameManagerImpl extends SimpleUIManager implements FrameManager {
     public void clear() {
         frames.forEach(SFrame::dispose);
         frames.clear();
+        setMainPanel(new SFiller());
     }
 
     @Override
