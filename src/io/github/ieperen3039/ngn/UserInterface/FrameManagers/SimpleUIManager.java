@@ -19,8 +19,8 @@ public class SimpleUIManager implements UIManager {
     private MouseReleaseListener releaseListener = null;
     private KeyTypeListener typeListener = null;
 
-    protected SComponent mainPanel;
-    protected SComponent modalComponent;
+    private SComponent mainPanel;
+    private SComponent modalComponent;
     protected SComponent hoveredComponent;
 
     private SFrameLookAndFeel lookAndFeel;

@@ -45,11 +45,6 @@ public class FrameManagerImpl extends SimpleUIManager implements FrameManager {
                 } while (!f.layoutIsValid());
             }
         }
-
-        if (modalComponent != null) {
-            modalComponent.validateLayout();
-            modalComponent.draw(lookAndFeel, modalComponent.getScreenPosition());
-        }
     }
 
     @Override
