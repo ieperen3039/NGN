@@ -1,17 +1,20 @@
 package io.github.ieperen3039.ngn.Rendering.Lights;
 
+import io.github.ieperen3039.ngn.Core.Main;
 import io.github.ieperen3039.ngn.Rendering.MatrixStack.SGL;
 import io.github.ieperen3039.ngn.Rendering.Shaders.LightShader;
 import io.github.ieperen3039.ngn.Rendering.Shaders.ShaderProgram;
+import io.github.ieperen3039.ngn.Tools.TickTime;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SimpleLights implements SceneLights {
+public class SimpleLights implements SceneLights, Serializable {
     private final List<DirectionalLight> directionLights = new ArrayList<>();
     private final List<PointLight> pointLights = new ArrayList<>();
 
-    public void draw(SGL gl) {
+    public void draw(SGL gl, TickTime renderTime) {
         ShaderProgram shader = gl.getShader();
         if (shader instanceof LightShader lightShader) {
             synchronized (directionLights) {
@@ -53,5 +56,13 @@ public class SimpleLights implements SceneLights {
         synchronized (pointLights) {
             pointLights.clear();
         }
+    }
+
+    @Override
+    public void init(Main root) throws Exception {
+    }
+
+    @Override
+    public void cleanup() {
     }
 }

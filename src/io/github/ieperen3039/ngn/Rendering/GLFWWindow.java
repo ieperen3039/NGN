@@ -148,11 +148,9 @@ public class GLFWWindow {
 
     /**
      * saves a copy of the front buffer (the display) to disc
-     * @param dir          directory to store the image to
-     * @param filename     the file to save to
      * @param bufferToRead the GL buffer to read, usually one of {@link GL11#GL_FRONT} or {@link GL11#GL_BACK}
      */
-    public void printScreen(File file, String filename, int bufferToRead) {
+    public void printScreen(File file, int bufferToRead) {
         glReadBuffer(bufferToRead);
         int bpp = 4; // Assuming a 32-bit display with a byte each for red, green, blue, and alpha.
         ByteBuffer buffer = BufferUtils.createByteBuffer(width * height * bpp);
@@ -268,7 +266,7 @@ public class GLFWWindow {
         // Get primary display resolution
         GLFWVidMode vidmode = glfwGetVideoMode(primaryMonitor);
         // Center window on display
-        if (vidmode != null) {
+        if (vidmode != null && doSupportWindowPositioning()) {
             glfwSetWindowPos(
                     window,
                     (vidmode.width() - settings.windowWidth) / 2,
@@ -276,6 +274,13 @@ public class GLFWWindow {
             );
         }
         fullScreen = false;
+    }
+
+    private static boolean doSupportWindowPositioning() {
+        int platform = glfwGetPlatform();
+        return platform == GLFW_PLATFORM_WIN32
+               || platform == GLFW_PLATFORM_X11
+               || platform == GLFW_PLATFORM_COCOA;
     }
 
     public void toggleFullScreen() {

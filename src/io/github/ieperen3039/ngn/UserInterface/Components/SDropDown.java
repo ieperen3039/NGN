@@ -1,24 +1,21 @@
 package io.github.ieperen3039.ngn.UserInterface.Components;
 
-import static io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel.UIComponentType.DROP_DOWN_HEAD;
-import static io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel.UIState.ACTIVATED;
-import static io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel.UIState.ENABLED;
-import static io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel.UIState.HOVERED;
+import io.github.ieperen3039.ngn.InputHandling.MouseClickListener;
+import io.github.ieperen3039.ngn.UserInterface.FrameManagers.UIManager;
+import io.github.ieperen3039.ngn.UserInterface.LayoutManagers.ListLayoutManager;
+import io.github.ieperen3039.ngn.UserInterface.Rendering.NGFont;
+import io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel;
+import io.github.ieperen3039.ngn.UserInterface.SComponentProperties;
+import org.joml.Vector2i;
+import org.joml.Vector2ic;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import org.joml.Vector2i;
-import org.joml.Vector2ic;
-
-import io.github.ieperen3039.ngn.InputHandling.MouseClickListener;
-import io.github.ieperen3039.ngn.UserInterface.SComponentProperties;
-import io.github.ieperen3039.ngn.UserInterface.FrameManagers.UIManager;
-import io.github.ieperen3039.ngn.UserInterface.LayoutManagers.ListLayoutManager;
-import io.github.ieperen3039.ngn.UserInterface.Rendering.NGFont;
-import io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel;
+import static io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel.UIComponentType.DROP_DOWN_HEAD;
+import static io.github.ieperen3039.ngn.UserInterface.Rendering.SFrameLookAndFeel.UIState.*;
 
 /**
  * A menu item that may assume different options, where the player can choose from using a drop-down selection.
@@ -206,6 +203,11 @@ public class SDropDown extends SComponent implements MouseClickListener {
         }
 
         @Override
+        public void draw(SFrameLookAndFeel design, Vector2ic screenPosition) {
+            super.draw(design, screenPosition);
+        }
+
+        @Override
         public void onClick(int button, int xRel, int yRel) {
             if (xRel < 0 || yRel < 0 || xRel >= getWidth() || yRel >= getHeight()) {
                 // clicked outside of the option pane: close this dropdown menu
@@ -218,6 +220,7 @@ public class SDropDown extends SComponent implements MouseClickListener {
 
             SExtendedTextComponent option = (SExtendedTextComponent) target;
             option.onClick(button, 0, 0);
+            SDropDown.this.close();
         }
     }
 }
