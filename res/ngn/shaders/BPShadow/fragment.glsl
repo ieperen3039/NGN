@@ -39,7 +39,7 @@ const float SHADOW_BIAS = 1.0/(1 << 12);
 const float ATT_LIN = 0.1;
 const float ATT_EXP = 0.01;
 
-const float SCREEN_GAMMA = 2.2; // Assume the monitor is calibrated to the sRGB color space
+const float SCREEN_GAMMA = 1.5;
 
 const float LINE_SIZE = 0.0002;
 const float LINE_DENSITY = 100;// 500 seems to be the max

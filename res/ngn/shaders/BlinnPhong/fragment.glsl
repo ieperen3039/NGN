@@ -38,7 +38,7 @@ const int MAX_DIRECTIONAL_LIGHTS = 4;
 const float ATT_LIN = 0.1;
 const float ATT_EXP = 0.01;
 
-const float SCREEN_GAMMA = 2.2; // Assume the monitor is calibrated to the sRGB color space
+const float SCREEN_GAMMA = 1.5;
 
 uniform Material material;
 uniform PointLight pointLights[MAX_POINT_LIGHTS];
