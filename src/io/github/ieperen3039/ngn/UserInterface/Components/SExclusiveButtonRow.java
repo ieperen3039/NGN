@@ -1,11 +1,11 @@
 package io.github.ieperen3039.ngn.UserInterface.Components;
 
-import io.github.ieperen3039.ngn.UserInterface.SComponentProperties;
-import io.github.ieperen3039.ngn.UserInterface.LayoutManagers.ListLayoutManager;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+
+import io.github.ieperen3039.ngn.UserInterface.LayoutManagers.ListLayoutManager;
+import io.github.ieperen3039.ngn.UserInterface.SComponentProperties;
 
 /**
  * a row/column of toggle buttons, of which always exactly one is active
@@ -16,7 +16,7 @@ public class SExclusiveButtonRow extends SComposite {
     private List<Consumer<Integer>> deselectionListeners;
     private List<Consumer<Integer>> switchListeners;
 
-    private SToggleButton selected;
+    private final List<SToggleButton> buttons = new ArrayList<>();
     private int selectedIndex = -1;
 
     /**
@@ -44,6 +44,7 @@ public class SExclusiveButtonRow extends SComposite {
 
         for (int i = 0; i < elements.length; i++) {
             SToggleButton button = getToggleButton(buttonProperties, elements, i);
+            buttons.add(button);
             add(button);
         }
     }
@@ -101,10 +102,25 @@ public class SExclusiveButtonRow extends SComposite {
         return this;
     }
 
+    /**
+     * Activates the button of the given index, deactivating the previously selected button. Listeners are only
+     * notified if the selection changes.
+     * @param index the index of the button as given in the constructor
+     */
+    public void setSelected(int index) {
+        buttons.get(index).setActive(true);
+    }
+
+    /** @return the index of the selected button as given in the constructor, or -1 if no button is selected */
+    public int getSelectedIndex() {
+        return selectedIndex;
+    }
+
     private void select(boolean toActive, SToggleButton elt, int index) {
+        assert buttons.get(index) == elt;
+
         if (toActive) {
-            SToggleButton previousButton = selected;
-            selected = elt;
+            SToggleButton previousButton = buttons.get(selectedIndex);
             selectedIndex = index;
 
             // this also recursively calls a select(false, ...) for this button
@@ -113,8 +129,7 @@ public class SExclusiveButtonRow extends SComposite {
 
             selectionListeners.forEach(c -> c.accept(index));
             switchListeners.forEach(c -> c.accept(index));
-        } else if (elt == selected) {
-            selected = null;
+        } else if (selectedIndex == index) {
             selectedIndex = -1;
             switchListeners.forEach(c -> c.accept(null));
             deselectionListeners.forEach(c -> c.accept(index));
