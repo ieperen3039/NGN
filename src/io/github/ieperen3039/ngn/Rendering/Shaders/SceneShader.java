@@ -10,6 +10,7 @@ import org.joml.Vector3fc;
 
 import java.io.IOException;
 
+import static org.lwjgl.opengl.GL11.GL_FALSE;
 import static org.lwjgl.opengl.GL20.*;
 import static org.lwjgl.opengl.GL32.GL_GEOMETRY_SHADER;
 
@@ -146,9 +147,16 @@ public abstract class SceneShader implements ShaderProgram, MaterialShader, Ligh
         }
     }
 
-    protected void setLightsUniform(String name, int index, Color4f color, Vector3fc position, float intensity)
+    protected void setLightsUniformWithoutCorrection(String name, int index, Color4f color, Vector3fc position, float intensity)
     {
         uniforms.setUniform((name + "[" + index + "]") + ".color", color.rawVector3f());
+        uniforms.setUniform((name + "[" + index + "]") + ".mPosition", position);
+        uniforms.setUniform((name + "[" + index + "]") + ".intensity", color.alpha * intensity);
+    }
+
+    protected void setLightsUniform(String name, int index, Color4f color, Vector3fc position, float intensity)
+    {
+        uniforms.setUniform((name + "[" + index + "]") + ".color", color.toLinear().rawVector3f());
         uniforms.setUniform((name + "[" + index + "]") + ".mPosition", position);
         uniforms.setUniform((name + "[" + index + "]") + ".intensity", color.alpha * intensity);
     }

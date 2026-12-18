@@ -13,14 +13,14 @@ in vec4 mColor;
 
 struct PointLight
 {
-    vec3 color;
+    vec3 color; // linearized
     vec3 mPosition;
     float intensity;
 };
 
 struct DirectionalLight
 {
-    vec3 color;
+    vec3 color; // linearized
     vec3 mPosition; // direction
     float intensity;
 };
@@ -47,7 +47,7 @@ uniform DirectionalLight directionalLights[MAX_DIRECTIONAL_LIGHTS];
 uniform sampler2D texture_sampler;
 uniform bool hasTexture;
 
-uniform vec3 ambientLight;
+uniform vec3 ambientLight; // must be linearized and scaled by its intensity
 uniform float specularPower;
 
 uniform vec3 cameraPosition;
@@ -134,7 +134,7 @@ void main() {
         diffuse_specular += calcPointLightComponents(pointLights[i]);
     }
 
-    vec3 fragColorLinear = diffuse_color.rgb * toLinear(ambientLight) + diffuse_specular;
+    vec3 fragColorLinear = diffuse_color.rgb * ambientLight + diffuse_specular;
     fragColorLinear = min(fragColorLinear, vec3(1.0));
     // apply gamma correction (assume ambientColor, diffuseColor and specColor
     // have been linearized, i.e. have no gamma correction in them)

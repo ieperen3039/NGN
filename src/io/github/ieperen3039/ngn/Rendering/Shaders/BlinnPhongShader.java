@@ -63,7 +63,7 @@ public class BlinnPhongShader extends SceneShader implements TextureShader {
     }
 
     protected void initialize(Vector3fc cameraPosition, Settings settings) {
-        uniforms.setUniform("ambientLight", settings.AMBIENT_LIGHT.toVector3f());
+        uniforms.setUniform("ambientLight", settings.AMBIENT_LIGHT.toLinear().toVector3f());
         uniforms.setUniform("cameraPosition", cameraPosition);
         uniforms.setUniform("specularPower", SPECULAR_POWER);
 

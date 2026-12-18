@@ -1,6 +1,7 @@
 package io.github.ieperen3039.ngn.DataStructures.Generic;
 
 import io.github.ieperen3039.ngn.Tools.Toolbox;
+
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -28,6 +29,8 @@ public class Color4f implements Serializable {
     /** a color with alpha == 0, thus (technically) not visible */
     public static final Color4f INVISIBLE = new Color4f(0, 0, 0, 0);
     public static final Color4f TRANSPARENT_GREY = new Color4f(0.5f, 0.5f, 0.5f, 0.5f);
+
+    public static final float SCREEN_GAMMA = 2.2f;
 
     public final float red;
     public final float green;
@@ -77,6 +80,24 @@ public class Color4f implements Serializable {
         green = source.green;
         blue = source.blue;
         this.alpha = cap(alpha);
+    }
+
+    // from sRGB to linear color space
+    public Color4f toLinear() {
+        return new Color4f(
+                (float) Math.pow(red, SCREEN_GAMMA),
+                (float) Math.pow(green, SCREEN_GAMMA),
+                (float) Math.pow(blue, SCREEN_GAMMA),
+                alpha);
+    }
+
+    // from linear to sRGB color space
+    public Color4f fromLinear() {
+        return new Color4f(
+                (float) Math.pow(red, 1.0 / SCREEN_GAMMA),
+                (float) Math.pow(green, 1.0 / SCREEN_GAMMA),
+                (float) Math.pow(blue, 1.0 / SCREEN_GAMMA),
+                alpha);
     }
 
     /**

@@ -60,7 +60,7 @@ public class BPShadowShader extends SceneShader implements ShadowLightShader, Te
     }
 
     protected void initialize(Vector3fc cameraPosition, Settings settings) {
-        uniforms.setUniform("ambientLight", settings.AMBIENT_LIGHT.toVector3f());
+        uniforms.setUniform("ambientLight", settings.AMBIENT_LIGHT.toLinear().toVector3f());
         uniforms.setUniform("cameraPosition", cameraPosition);
         uniforms.setUniform("specularPower", SPECULAR_POWER);
 
@@ -141,7 +141,7 @@ public class BPShadowShader extends SceneShader implements ShadowLightShader, Te
         shadowMap.attach(GL_TEXTURE1);
         
         uniforms.setUniform("hasTexture", false);
-        uniforms.setUniform("directionalLight.color", color.toVector3f()); // vec3
+        uniforms.setUniform("directionalLight.color", color.toLinear().rawVector3f()); // vec3
         uniforms.setUniform("directionalLight.mDirection", direction); // vec3
         uniforms.setUniform("directionalLight.intensity", intensity); // float
         uniforms.setUniform("directionalLight.lightSpaceMatrix", lightSpace); // mat4
