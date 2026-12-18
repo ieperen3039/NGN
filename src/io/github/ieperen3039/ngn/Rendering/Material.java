@@ -7,7 +7,7 @@ import io.github.ieperen3039.ngn.DataStructures.Generic.Color4f;
  * @author Geert van Ieperen. Created on 13-9-2018.
  */
 public enum Material {
-    ROUGH(Color4f.GREY, Color4f.INVISIBLE, 1),
+    ROUGH(Color4f.WHITE, Color4f.INVISIBLE, 1),
     METAL(Color4f.WHITE, Color4f.WHITE, 20),
     PLASTIC(Color4f.WHITE, Color4f.GREY, 2),
 

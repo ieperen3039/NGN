@@ -20,7 +20,7 @@ public interface MaterialShader {
      * @param color    a blending color, such that the result is a colored version of the material.
      */
     default void setMaterial(Material material, Color4f color) {
-        Color4f baseColor = material.baseColor.overlay(color);
+        Color4f baseColor = material.baseColor.multiply(color);
         setMaterial(baseColor, material.specular, material.reflectance);
     }
 
