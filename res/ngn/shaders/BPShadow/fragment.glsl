@@ -39,7 +39,7 @@ const float SHADOW_BIAS = 1.0/(1 << 12);
 const float ATT_LIN = 0.1;
 const float ATT_EXP = 0.01;
 
-const float SCREEN_GAMMA = 1.5;
+const float SCREEN_GAMMA = 2.2; // Assume the monitor is calibrated to the sRGB color space
 
 const float LINE_SIZE = 0.0002;
 const float LINE_DENSITY = 100;// 500 seems to be the max
@@ -218,16 +218,14 @@ vec3 drawHeightLines(vec3 original_color) {
     return (1 - line_visibility) * original_color + line_visibility * line_component;
 }
 
+vec3 toLinear(vec3 c) { return pow(c, vec3(SCREEN_GAMMA)); }
+vec3 fromLinear(vec3 c) { return pow(c, vec3(1.0 / SCREEN_GAMMA)); }
+
 void main() {
-    if (hasTexture){
-        diffuse_color = texture(texture_sampler, mTexCoord);
+    vec4 base_color = hasTexture ? texture(texture_sampler, mTexCoord) : mColor * material.diffuse;
 
-    } else {
-        diffuse_color = mColor * material.diffuse;
-    }
-
-    specular_color = material.specular;
-
+    diffuse_color  = vec4(toLinear(base_color.rgb), base_color.a);
+    specular_color = vec4(toLinear(material.specular.rgb), material.specular.a);
     vertex_normal = normalize(mVertexNormal);
 
     // diffuse and specular color accumulator
@@ -237,31 +235,19 @@ void main() {
     diffuse_specular += calcDirectionalLightComponents(directionalLight);
 
     // Calculate Point Lights
-    diffuse_specular += calcPointLightComponents(pointLights[0]);
-    diffuse_specular += calcPointLightComponents(pointLights[1]);
-    diffuse_specular += calcPointLightComponents(pointLights[2]);
-    diffuse_specular += calcPointLightComponents(pointLights[3]);
-    diffuse_specular += calcPointLightComponents(pointLights[4]);
-    diffuse_specular += calcPointLightComponents(pointLights[5]);
-    diffuse_specular += calcPointLightComponents(pointLights[6]);
-    diffuse_specular += calcPointLightComponents(pointLights[7]);
-    diffuse_specular += calcPointLightComponents(pointLights[8]);
-    diffuse_specular += calcPointLightComponents(pointLights[9]);
-    diffuse_specular += calcPointLightComponents(pointLights[10]);
-    diffuse_specular += calcPointLightComponents(pointLights[11]);
-    diffuse_specular += calcPointLightComponents(pointLights[12]);
-    diffuse_specular += calcPointLightComponents(pointLights[13]);
-    diffuse_specular += calcPointLightComponents(pointLights[14]);
-    diffuse_specular += calcPointLightComponents(pointLights[15]);
+    for (int i = 0; i < MAX_POINT_LIGHTS; i++) {
+        diffuse_specular += calcPointLightComponents(pointLights[i]);
+    }
 
     if (doDrawHeightLines) {
         diffuse_specular = drawHeightLines(diffuse_specular);
     }
 
-    vec3 fragColorRaw = diffuse_color.xyz * ambientLight + diffuse_specular;
+    vec3 fragColorLinear = diffuse_color.rgb * toLinear(ambientLight) + diffuse_specular;
+    fragColorLinear = min(fragColorLinear, vec3(1.0));
     // apply gamma correction (assume ambientColor, diffuseColor and specColor
     // have been linearized, i.e. have no gamma correction in them)
-    vec3 fragColorGammaCorrected = pow(fragColorRaw, vec3(1.0 / SCREEN_GAMMA));
+    vec3 fragColorGammaCorrected = fromLinear(fragColorLinear);
     // use the gamma corrected color in the fragment
     fragColor = vec4(fragColorGammaCorrected, diffuse_color.w);
 }

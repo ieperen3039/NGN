@@ -38,7 +38,7 @@ const int MAX_DIRECTIONAL_LIGHTS = 4;
 const float ATT_LIN = 0.1;
 const float ATT_EXP = 0.01;
 
-const float SCREEN_GAMMA = 1.5;
+const float SCREEN_GAMMA = 2.2; // Assume the monitor is calibrated to the sRGB color space
 
 uniform Material material;
 uniform PointLight pointLights[MAX_POINT_LIGHTS];
@@ -64,7 +64,6 @@ vec3 calcBlinnPhong(vec3 light_color, vec3 eye_position, vec3 light_direction, v
     // Diffuse component
     float lambertian = max(dot(normal, light_direction), 0.0);
     vec3 diffuse = diffuse_color.xyz * lambertian;
-
 
     float specular_factor = 0.0;
     if (lambertian > 0.0) {
@@ -112,15 +111,14 @@ vec3 calcDirectionalLightComponents(DirectionalLight light) {
     }
 }
 
+vec3 toLinear(vec3 c) { return pow(c, vec3(SCREEN_GAMMA)); }
+vec3 fromLinear(vec3 c) { return pow(c, vec3(1.0 / SCREEN_GAMMA)); }
+
 void main() {
-    if (hasTexture) {
-        diffuse_color = texture(texture_sampler, mTexCoord);
+    vec4 base_color = hasTexture ? texture(texture_sampler, mTexCoord) : mColor * material.diffuse;
 
-    } else {
-        diffuse_color = mColor * material.diffuse;
-    }
-
-    specular_color = material.specular;
+    diffuse_color  = vec4(toLinear(base_color.rgb), base_color.a);
+    specular_color = vec4(toLinear(material.specular.rgb), material.specular.a);
     vertex_normal = normalize(mVertexNormal);
 
     // diffuse and specular color accumulator
@@ -136,10 +134,11 @@ void main() {
         diffuse_specular += calcPointLightComponents(pointLights[i]);
     }
 
-    vec3 fragColorRaw = diffuse_color.xyz * ambientLight + diffuse_specular;
+    vec3 fragColorLinear = diffuse_color.rgb * toLinear(ambientLight) + diffuse_specular;
+    fragColorLinear = min(fragColorLinear, vec3(1.0));
     // apply gamma correction (assume ambientColor, diffuseColor and specColor
     // have been linearized, i.e. have no gamma correction in them)
-    vec3 fragColorGammaCorrected = pow(fragColorRaw, vec3(1.0 / SCREEN_GAMMA));
+    vec3 fragColorGammaCorrected = fromLinear(fragColorLinear);
     // use the gamma corrected color in the fragment
     fragColor = vec4(fragColorGammaCorrected, diffuse_color.w);
 }
