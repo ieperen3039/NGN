@@ -103,6 +103,7 @@ public class LightDepthShader implements ShaderProgram {
             this.lightSpaceMatrix = lightManager.loadLightSpaceMatrix();
             this.renderTarget = lightManager.getRenderTarget();
 
+            assert lightSpaceMatrix != null;
             uniforms.setUniform("lightSpaceMatrix", lightSpaceMatrix);
             
             renderTarget.bind();

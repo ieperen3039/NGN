@@ -126,7 +126,7 @@ public class SingleShadowMapLights implements SceneLights, Serializable {
     public Matrix4fc loadLightSpaceMatrix() {
         Matrix4fc mat = pendingLightSpaceMatrix.getAndSet(null);
         if (mat != null) trueLightSpaceMatrix = mat;
-        return mat;
+        return trueLightSpaceMatrix;
     }
 
     /** Creates a shader; must run on the render thread */
